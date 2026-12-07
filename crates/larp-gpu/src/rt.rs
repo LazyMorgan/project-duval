@@ -193,12 +193,27 @@ unsafe impl Send for Ready {}
 unsafe impl Sync for Ready {}
 
 static READY: OnceLock<Option<Ready>> = OnceLock::new();
+static ENABLED: OnceLock<std::sync::atomic::AtomicBool> = OnceLock::new();
+
+/// Whether host ray tracing is requested (LARP_RT, default on).
+pub(crate) fn enabled() -> bool {
+    ENABLED.get_or_init(|| {
+        let on = std::env::var("LARP_RT").map_or(true, |v| !matches!(v.trim(), "0" | "off" | "false"));
+        std::sync::atomic::AtomicBool::new(on)
+    }).load(Ordering::Relaxed)
+}
+
+/// Changes host ray tracing live. A created structure pool is retained until exit.
+pub(crate) fn set_enabled(on: bool) {
+    ENABLED.get_or_init(|| std::sync::atomic::AtomicBool::new(true)).store(on, Ordering::Relaxed);
+    tracing::info!(enabled = on, "host ray tracing: runtime setting changed");
+}
 
 /// [`Ready`], made at the first ask (from a builder hook, the prebuild's or the structure
 /// memory's detour: no lock of the layer is held there, and making it runs a list of ours);
 /// `None` without the builder's hooks or below ray-tracing tier 1.1.
 fn ready() -> Option<&'static Ready> {
-    if !crate::bvh::hooked() {
+    if !enabled() || !crate::bvh::hooked() {
         return None;
     }
     READY

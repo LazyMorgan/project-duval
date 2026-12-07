@@ -101,7 +101,15 @@ pub mod resource;
 pub mod root;
 pub mod rootsize;
 mod rt;
-mod sampler;
+/// Enables or disables host ray tracing without unloading already-created structures.
+pub fn set_ray_tracing_enabled(enabled: bool) {
+    rt::set_enabled(enabled);
+}
+
+/// Whether host ray tracing is enabled by LARP_RT or the F10 graphics menu.
+pub fn ray_tracing_enabled() -> bool {
+    rt::enabled()
+}mod sampler;
 pub mod shader_cache;
 pub mod shader_replace;
 pub mod sharpen;

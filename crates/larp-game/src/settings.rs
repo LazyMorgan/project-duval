@@ -51,6 +51,8 @@ pub enum Target {
     /// The levels below the title's choice every streamed texture is asked
     /// for (`larp_gpu::cardmem` `ask_texture_drop`): 0 to 2.
     TextureDetail,
+    /// Whether the layer builds and queries host ray-tracing structures.
+    HardwareRayTracing,
     /// Opt-in NVAPI CPU-Visible VRAM (CVV) for NVIDIA GPUs with Resizable BAR /
     /// expanded BAR1 (> 256 MiB) when D3D12 `GPU_UPLOAD` is unavailable: 0 off, 1 on.
     NvapiCvv,
@@ -83,6 +85,7 @@ impl Target {
             Target::FrameGeneration => Some("off"),
             Target::FrameGenerator => Some("DLSS where the card has it, else FSR"),
             Target::TextureDetail => Some("full"),
+            Target::HardwareRayTracing => Some("on"),
             Target::NvapiCvv => Some("off"),
             Target::Language => Some("auto"),
             Target::FirstPerson => Some("off"),
@@ -104,6 +107,7 @@ impl Target {
             | Target::FrameGeneration
             | Target::FrameGenerator
             | Target::TextureDetail
+            | Target::HardwareRayTracing
             | Target::NvapiCvv
             | Target::FirstPerson
             | Target::Language => false,
@@ -405,6 +409,16 @@ pub const SETTINGS: &[Setting] = &[
         choices: &[c("full", 0.0), c("1 level down", 1.0), c("2 levels down", 2.0)],
         when: When::Now,
         env: Some("LARP_TEXTURE_DETAIL"),
+    },
+    Setting {
+        key: "ray_tracing",
+        page: Page::Picture,
+        label: "Hardware ray tracing",
+        about: "Build and query host ray-tracing structures when the device supports tier 1.1. Can be changed live; disabling it keeps existing structures allocated until exit.",
+        target: Target::HardwareRayTracing,
+        choices: SWITCH,
+        when: When::Now,
+        env: Some("LARP_RT"),
     },
     Setting {
         key: "nvapi_cvv",
