@@ -2225,6 +2225,7 @@ pub(crate) fn rehydrated(list: usize, count: u32, descs: *const u8, cpu: *const 
         if let Some(mut job) = job(dest, d + 8) {
             job.flags &= !0x20;
             size_job(ready, &mut job);
+            prefer_static_blas_trace(ready, &mut job);
             #[cfg(feature = "diagnostics")]
             leaf_flags(&job, d, cpu as u64, i);
             jobs.push(job);
@@ -2510,6 +2511,40 @@ fn size_job(ready: &Ready, job: &mut Job) {
     // SAFETY: inputs whose descriptions live through the call; D3D12 reads no address.
     unsafe { ready.device.GetRaytracingAccelerationStructurePrebuildInfo(&inputs, &mut job.info) };
 }
+
+/// Favor traversal on static streamed geometry, whose builds are amortized
+/// across later rays. Keep the title's flags on builds and refits it sizes.
+fn prefer_static_blas_trace(ready: &Ready, job: &mut Job) {
+    const FAST_TRACE: u32 = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE.0 as u32;
+    // Honor any explicit title hint, update support, or compaction contract.
+    if job.top || job.flags != 0 || job.info.ResultDataMaxSizeInBytes == 0 {
+        return;
+    }
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    if !*ENABLED.get_or_init(|| {
+        std::env::var_os("LARP_RT_PERF_PATCH").is_none_or(|value| value != "0")
+            && host().is_some_and(|h| h.is_nvidia_blackwell())
+    }) {
+        return;
+    }
+
+    let baseline = job.info;
+    job.flags = FAST_TRACE;
+    size_job(ready, job);
+    if job.info.ResultDataMaxSizeInBytes == 0
+        || job.info.ResultDataMaxSizeInBytes > baseline.ResultDataMaxSizeInBytes
+        || job.info.ScratchDataSizeInBytes > baseline.ScratchDataSizeInBytes
+    {
+        job.flags = 0;
+    } else {
+        static REPORTED: std::sync::Once = std::sync::Once::new();
+        REPORTED.call_once(|| tracing::info!("host ray tracing: LARP_RT_PERF_PATCH fast-trace static BLAS enabled"));
+    }
+    // The existing slab and scratch sizing remains valid even if the hint
+    // makes either requirement smaller.
+    job.info = baseline;
+}
+
 
 thread_local! {
     /// Host copies the jobs being made read, with the title range: brought up to date on the

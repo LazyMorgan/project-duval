@@ -2630,22 +2630,25 @@ fn typeless_as_float(format: DXGI_FORMAT) -> Option<DXGI_FORMAT> {
 }
 
 fn parse_copy_memo(raw: Option<&str>) -> bool {
-    raw.map(str::trim).is_some_and(|v| {
-        v.eq_ignore_ascii_case("1")
-            || v.eq_ignore_ascii_case("on")
-            || v.eq_ignore_ascii_case("true")
-            || v.eq_ignore_ascii_case("yes")
-    })
+    match raw.map(str::trim) {
+        None => true,
+        Some(v) => {
+            v.eq_ignore_ascii_case("1")
+                || v.eq_ignore_ascii_case("on")
+                || v.eq_ignore_ascii_case("true")
+                || v.eq_ignore_ascii_case("yes")
+        }
+    }
 }
 
-/// Whether opt-in per-list thread-local buffer copy memoization (`find_in_list`)
-/// is enabled (`LARP_COPY_MEMO`, default off / `0`; `1`/`on`/`true`/`yes` enables).
+/// Whether per-list thread-local buffer copy memoization (`find_in_list`)
+/// is enabled by default; `LARP_COPY_MEMO=0`/`off` disables it.
 pub(crate) fn copy_memo() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         let on = parse_copy_memo(std::env::var("LARP_COPY_MEMO").ok().as_deref());
         if on {
-            tracing::info!("descriptor: LARP_COPY_MEMO=1, per-list weak shadow copy memo enabled");
+            tracing::info!("descriptor: per-list weak shadow copy memo enabled");
         }
         on
     })
@@ -4600,8 +4603,8 @@ mod tests {
     }
 
     #[test]
-    fn copy_memo_defaults_off_and_honors_enable_values() {
-        assert!(!parse_copy_memo(None));
+    fn copy_memo_defaults_on_and_honors_enable_values() {
+        assert!(parse_copy_memo(None));
         assert!(!parse_copy_memo(Some("")));
         assert!(!parse_copy_memo(Some("0")));
         assert!(!parse_copy_memo(Some("off")));

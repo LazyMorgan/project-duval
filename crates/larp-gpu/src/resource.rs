@@ -3112,22 +3112,24 @@ pub(crate) fn first_mip(view: &[u32]) -> u32 {
 }
 
 fn parse_texture_at_cache(raw: Option<&str>) -> bool {
-    raw.map(str::trim).is_some_and(|v| {
-        v.eq_ignore_ascii_case("1")
-            || v.eq_ignore_ascii_case("on")
-            || v.eq_ignore_ascii_case("true")
-            || v.eq_ignore_ascii_case("yes")
-    })
+    match raw.map(str::trim) {
+        None => true,
+        Some(v) => {
+            v.eq_ignore_ascii_case("1")
+                || v.eq_ignore_ascii_case("on")
+                || v.eq_ignore_ascii_case("true")
+                || v.eq_ignore_ascii_case("yes")
+        }
+    }
 }
 
-/// Opt-in per-thread cache for [`texture_at`] (`LARP_TEXTURE_AT_CACHE`, default
-/// off / `0`; `1`/`on`/`true`/`yes` enables).
+/// Per-thread cache for [`texture_at`], enabled by default; `LARP_TEXTURE_AT_CACHE=0` disables it.
 fn texture_at_cache_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         let on = parse_texture_at_cache(std::env::var("LARP_TEXTURE_AT_CACHE").ok().as_deref());
         if on {
-            tracing::info!("resource: LARP_TEXTURE_AT_CACHE=1, per-thread texture_at cache enabled");
+            tracing::info!("resource: per-thread texture_at cache enabled");
         }
         on
     })
@@ -3170,7 +3172,7 @@ impl TextureAtCache {
 /// The resource for a texture placed at `address` with the resource
 /// description `desc` (as words), made on first use.
 ///
-/// With `LARP_TEXTURE_AT_CACHE=1` (opt-in, default off), each recording thread
+/// With `LARP_TEXTURE_AT_CACHE` enabled (default on), each recording thread
 /// caches canonicalized `(address, placed_desc_key(desc)) -> This` entries
 /// locally to avoid locking `PLACED_TEXTURES` and walking its 15-word
 /// `BTreeMap` on repeated draws. `PLACED_TEXTURES` is append-only for the
@@ -3483,8 +3485,8 @@ mod texture_at_cache_tests {
     use super::*;
 
     #[test]
-    fn texture_at_cache_defaults_off_and_honors_enable_values() {
-        assert!(!parse_texture_at_cache(None));
+    fn texture_at_cache_defaults_on_and_honors_enable_values() {
+        assert!(parse_texture_at_cache(None));
         assert!(!parse_texture_at_cache(Some("")));
         assert!(!parse_texture_at_cache(Some("0")));
         assert!(!parse_texture_at_cache(Some("off")));
