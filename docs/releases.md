@@ -4,7 +4,7 @@ Download `Project-Duval-Windows-x64.zip` from the [Project Duval GitHub Releases
 
 ## Included files
 
-The archive contains `larp.exe`, `launch-duval.bat`, `create-duval-shortcut.ps1`, `Grand Theft LOGO.png`, `controls.ini`, `scripts\duval_devtools.lua`, `README.md`, and `LICENSE`.
+The archive contains `larp.exe`, `launch-duval.bat`, `create-duval-shortcut.ps1`, `Grand Theft LOGO.png`, `Grand Theft LOGO.ico`, `controls.ini`, `scripts\duval_devtools.lua`, `README.md`, and `LICENSE`.
 
 It does not include the game executable, proprietary game archives, saves, or shader replacement assets. Extract the archive into an existing game folder beside `game_scarlett_master.exe`. Keep the runtime executable named `larp.exe`.
 

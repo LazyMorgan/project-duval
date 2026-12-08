@@ -23,7 +23,7 @@ Use `--card-budget 6000` for the 8 GB profile. This is a runtime budget target, 
 ## Quick launch
 
 1. Extract the release files into your existing game folder, beside your own `game_scarlett_master.exe` and runtime assets.
-2. Double-click **Grand Theft Auto VI** on the Desktop, or run `launch-duval.bat` directly. The launcher creates or refreshes the same Desktop shortcut on first run.
+2. Double-click **Grand Theft Auto VI** on the Desktop, or run `launch-duval.bat` directly. The launcher creates or refreshes the same Desktop shortcut on first run, using the included multi-size logo icon.
 3. Keep `controls.ini` beside `larp.exe` to use the included keyboard mappings. Press **F10** in-game to open settings.
 
 The launcher uses the 1920×1080 profile, Hardware RT tuning, DirectStorage worker settings, and `--card-budget 6000`. It passes `-Preload` for normal game content streaming; it does not set `LARP_PRELOAD=1`, which is the separate pipeline-cache warm-up mode. DLSS/FSR and Frame Generation can be changed in **F10 → Picture**.
