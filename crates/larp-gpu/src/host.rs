@@ -13196,8 +13196,8 @@ struct Meter {
     /// ([`Meter::intervals_line`]).
     presented: Option<std::time::Instant>,
     intervals: Vec<u32>,
-    /// The window whose Project Duval icon has been installed.
-    icon_window: Option<usize>,
+    /// The caption the window had, once read.
+    caption: Option<Vec<u16>>,
     plots: Plots,
 }
 
@@ -13212,7 +13212,7 @@ impl Meter {
             logged: now,
             presented: None,
             intervals: Vec::new(),
-            icon_window: None,
+            caption: None,
             plots: Plots::new(),
         }
     }
@@ -13578,14 +13578,17 @@ impl Meter {
                 }
             }
         }
-        if self.icon_window != Some(hwnd.0 as usize) {
-            self.icon_window = Some(hwnd.0 as usize);
-            set_project_duval_window_icon(hwnd);
+        if self.caption.is_none() {
+            // The window's own text, read without a message.
+            let mut buffer = vec![0u16; 512];
+            // SAFETY: a window handle and a buffer of that length.
+            let n = unsafe { InternalGetWindowText(hwnd, &mut buffer) };
+            buffer.truncate(n.max(0) as usize);
+            self.caption = Some(buffer);
         }
-        let text = format!(
-            "Grand Theft Auto VI | Project Duval — {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame"
-        );
-        let mut text: Vec<u16> = text.encode_utf16().collect();
+        let Some(caption) = &self.caption else { return };
+        let text = format!(" | larp {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
+        let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
         text.push(0);
         // Setting the text waits for the window's thread (a title thread,
         // which may not pump for a while), so a thread of ours does it and
@@ -13612,98 +13615,6 @@ impl Meter {
     }
 }
 
-
-#[link(name = "user32")]
-unsafe extern "system" {
-    #[link_name = "LoadImageW"]
-    fn duval_load_image(
-        instance: *mut std::ffi::c_void,
-        name: *const u16,
-        image_type: u32,
-        width: i32,
-        height: i32,
-        flags: u32,
-    ) -> *mut std::ffi::c_void;
-    #[link_name = "SendMessageW"]
-    fn duval_send_message(
-        window: *mut std::ffi::c_void,
-        message: u32,
-        wparam: usize,
-        lparam: isize,
-    ) -> isize;
-    #[link_name = "GetSystemMetrics"]
-    fn duval_get_system_metrics(index: i32) -> i32;
-    #[link_name = "DestroyIcon"]
-    fn duval_destroy_icon(icon: *mut std::ffi::c_void) -> i32;
-}
-
-fn set_project_duval_window_icon(hwnd: HWND) {
-    const IMAGE_ICON: u32 = 1;
-    const LR_LOADFROMFILE: u32 = 0x0010;
-    const WM_SETICON: u32 = 0x0080;
-    const ICON_SMALL: usize = 0;
-    const ICON_BIG: usize = 1;
-
-    static ICONS: OnceLock<Option<(isize, isize)>> = OnceLock::new();
-    let Some((large, small)) = *ICONS.get_or_init(|| {
-        let path = std::env::current_exe()
-            .ok()?
-            .with_file_name("Grand Theft LOGO.ico");
-        if !path.is_file() {
-            tracing::debug!("Project Duval window icon not found beside larp.exe");
-            return None;
-        }
-        let path: Vec<u16> = path
-            .to_string_lossy()
-            .encode_utf16()
-            .chain(std::iter::once(0))
-            .collect();
-        let large_width = unsafe { duval_get_system_metrics(11).max(1) };
-        let large_height = unsafe { duval_get_system_metrics(12).max(1) };
-        let small_width = unsafe { duval_get_system_metrics(49).max(1) };
-        let small_height = unsafe { duval_get_system_metrics(50).max(1) };
-        let large = unsafe {
-            duval_load_image(
-                std::ptr::null_mut(),
-                path.as_ptr(),
-                IMAGE_ICON,
-                large_width,
-                large_height,
-                LR_LOADFROMFILE,
-            )
-        };
-        let small = unsafe {
-            duval_load_image(
-                std::ptr::null_mut(),
-                path.as_ptr(),
-                IMAGE_ICON,
-                small_width,
-                small_height,
-                LR_LOADFROMFILE,
-            )
-        };
-        if large.is_null() || small.is_null() {
-            unsafe {
-                if !large.is_null() {
-                    duval_destroy_icon(large);
-                }
-                if !small.is_null() {
-                    duval_destroy_icon(small);
-                }
-            }
-            tracing::debug!("Project Duval window icon could not be loaded");
-            None
-        } else {
-            Some((large as isize, small as isize))
-        }
-    }) else {
-        return;
-    };
-    unsafe {
-        duval_send_message(hwnd.0, WM_SETICON, ICON_BIG, large);
-        duval_send_message(hwnd.0, WM_SETICON, ICON_SMALL, small);
-    }
-}
 #[cfg(test)]
 mod meter_tests {
     use std::sync::Arc;

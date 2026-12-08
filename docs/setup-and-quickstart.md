@@ -4,7 +4,7 @@ Project Duval is a community compatibility runtime profile for Grand Theft Auto 
 
 ## Package contents and prerequisites
 
-The `Project-Duval-Windows-x64.zip` release contains `larp.exe`, `launch-duval.bat`, `create-duval-shortcut.ps1`, `Grand Theft LOGO.png`, `Grand Theft LOGO.ico`, `controls.ini`, `scripts\duval_devtools.lua`, `README.md`, and the GPL `LICENSE`. It does not contain the game executable, proprietary game archives, saves, or shader replacement files. You must already have your own complete game folder and runtime assets needed for your installation.
+The `Project-Duval-Windows-x64.zip` release contains `larp.exe`, `launch-duval.bat`, `create-duval-shortcut.ps1`, `Grand Theft LOGO.png`, `controls.ini`, `scripts\duval_devtools.lua`, `README.md`, and the GPL `LICENSE`. It does not contain the game executable, proprietary game archives, saves, or shader replacement files. You must already have your own complete game folder and runtime assets needed for your installation.
 
 Extract the release contents into the game folder beside your own `game_scarlett_master.exe`. Keep the runtime executable named `larp.exe`; the launcher, hooks, and driver profile expect that filename. Double-click `launch-duval.bat`, or use the Desktop shortcut named **Grand Theft Auto VI**. On its first run, the launcher creates or refreshes that shortcut using the included logo.
 
