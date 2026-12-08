@@ -1,0 +1,53 @@
+-- Project Duval: ferramentas de desenvolvimento (PT-BR).
+-- Pedidos de gameplay entram na fila; efeitos nativos aguardam RVA verificado.
+
+local function item(categoria, rotulo, acao)
+    duval.register_item(categoria, rotulo, acao)
+end
+
+item("Inspeção Segura", "Salvar dump LocalPlayer (somente leitura)", function()
+    duval.dump_local_player()
+end)
+
+item("Veículos & Aviões", "Spawnar Esportivo (banshee)", function()
+    duval.spawn_vehicle("banshee")
+end)
+item("Veículos & Aviões", "Spawnar Supercarro (cheetah)", function()
+    duval.spawn_vehicle("cheetah")
+end)
+item("Veículos & Aviões", "Spawnar Caça (lazer)", function()
+    duval.spawn_vehicle("lazer")
+end)
+item("Veículos & Aviões", "Spawnar Helicóptero (buzzard)", function()
+    duval.spawn_vehicle("buzzard")
+end)
+
+item("Procurado (0–6 Estrelas)", "Zerar Estrelas", function()
+    duval.set_wanted(0)
+end)
+item("Procurado (0–6 Estrelas)", "3 Estrelas", function()
+    duval.set_wanted(3)
+end)
+item("Procurado (0–6 Estrelas)", "6 Estrelas Máximo", function()
+    duval.set_wanted(6)
+end)
+
+item("Wardrobe / Roupas", "Remover Todas as Roupas", function()
+    duval.remove_clothes()
+end)
+item("Wardrobe / Roupas", "Restaurar Roupa Padrão", function()
+    duval.reset_clothes()
+end)
+item("Wardrobe / Roupas", "Trocar Jaqueta (Slot 11)", function()
+    duval.set_clothes(11, 1, 0)
+end)
+
+item("Jogador", "Ativar God Mode", function()
+    duval.set_god_mode(true)
+end)
+item("Jogador", "Desativar God Mode", function()
+    duval.set_god_mode(false)
+end)
+item("Jogador", "Adicionar $1.000.000", function()
+    duval.add_money(1000000)
+end)

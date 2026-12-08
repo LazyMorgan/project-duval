@@ -4,7 +4,7 @@
 
 ## 1. Mouse & Keyboard (`LARP_CONTROLS=auto|mnk|pad`)
 
-Stock `larp` only supported keyboard-as-gamepad buttons with no mouse input. Our **Enhanced Fork (v2+)** adds Raw Input (`WM_INPUT`) mouse camera look, mouse triggers, scroll-wheel cycling, PC keyboard key-cap prompts, and customizable `controls.ini` keybinds.
+The original runtime only supported keyboard-as-gamepad buttons with no mouse input. Project Duval adds Raw Input (`WM_INPUT`) mouse camera look, mouse triggers, scroll-wheel cycling, PC keyboard key-cap prompts, and customizable `controls.ini` keybinds.
 
 ### Capturing & Releasing the Mouse
 - In `auto`, an active physical controller takes priority. Keyboard/mouse mapping returns after the last active pad has been idle for 300 ms, or immediately when it disconnects. `mnk` keeps the configured bindings available regardless of past controller input.
@@ -34,8 +34,8 @@ Stock `larp` only supported keyboard-as-gamepad buttons with no mouse input. Our
 | **Phone / D-Pad** | `1` `2` `3` `4` *(or Arrow Keys)* | D-Pad Up / Down / Left / Right |
 | **Camera Mode / View** | `V` | View / Select |
 | **Pause / Map** | `Esc` / `P` / `M` | Menu / Start |
-| **Larp Settings Menu** | **`F10`** | — |
-| **Larp Performance Overlay** | **`F9`** | — |
+| **Project Duval Settings Menu** | **`F10`** | — |
+| **Project Duval Performance Overlay** | **`F9`** | — |
 | **Borderless Window Toggle** | **`Alt + Enter`** | — |
 
 ### Controls profiles
@@ -122,7 +122,7 @@ $env:SDL_GAMECONTROLLERCONFIG = "0500b7e67e0500000920000000006803,Nintendo Switc
 - The mapping is SDL's own default for this pad with only `a`/`b` and `x`/`y` exchanged; `` `n `` separates the two lines.
 - Other pads have their own GUID (the first field). Take that pad's default SDL mapping and swap the same four entries.
 - Remove the line to go back to positional buttons. It is read only at startup.
-- Updating larp replaces `launch.ps1`, so add the line again after an update.
+- Updating Project Duval replaces `launch.ps1`, so add the line again after an update.
 
 ---
 

@@ -61,6 +61,9 @@ pub fn run(
     // physical memory: one run's memory map).
     drop(prepared);
     larp_hle::runtime::set_main_image(image.base());
+    if larp_hle::devtools::enabled() {
+        let _ = larp_hle::devtools::configure_title_build(&hash, image.base());
+    }
     larp_hle::runtime::set_image_path(image.base(), exe);
     larp_hle::modules::kernel::set_title_args(exe, title_args);
     println!(

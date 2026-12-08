@@ -38,6 +38,22 @@ pub(super) struct Place {
     pub(super) pad: bool,
 }
 
+/// The new-look Dev Tools page is appended to the page carousel without
+/// changing the existing settings-tab layout.
+pub(super) fn at_first_tab(s: &State) -> bool {
+    s.menu.look.tab == 0
+}
+
+pub(super) fn at_last_tab(s: &State) -> bool {
+    let n = tabs(s).len();
+    n > 0 && s.menu.look.tab >= n - 1
+}
+
+pub(super) fn select_edge_tab(s: &mut State, last: bool) {
+    let n = tabs(s).len();
+    s.menu.look.tab = if last { n.saturating_sub(1) } else { 0 };
+}
+
 /// A row of a tab: an option (an index into the state's) or the menu's style.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Item {

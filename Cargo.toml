@@ -41,6 +41,8 @@ zlib-rs = { version = "0.6.8", default-features = false, features = ["std"] }
 walkdir = "2.5.1"
 # Opus decoding for the console's audio decoder (BSD-3-Clause, pure Rust).
 opus-pure = "0.2.4"
+# Sandboxed, in-process Lua 5.4 for the opt-in Dev Tools bridge (no runtime DLL).
+mlua = { version = "0.11.4", features = ["lua54", "vendored", "send"] }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

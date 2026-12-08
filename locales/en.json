@@ -197,6 +197,8 @@
         "menu.note.fixed_by_env": "Fixed by {0} in the environment: not changed here.",
         "menu.page.picture": "Picture",
         "menu.page.untested": "Untested",
+        "menu.page.devtools": "Dev Tools",
+        "menu.devtools.about": "Commands are queued on the game update thread. Game actions await verified native addresses.",
         "menu.page_about.picture": "Read in the title's code.",
         "menu.page_about.untested": "Read by the title; their effect on this host is not known.",
         "menu.status.no_hooks": "No hooks for this build: the title's settings are not changed.",

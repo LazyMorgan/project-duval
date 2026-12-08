@@ -54,10 +54,15 @@ const ABOUT_ROWS: usize = 2;
 /// Rows of when its change takes effect.
 const EFFECT_ROWS: usize = 2;
 
-const PAGE_COUNT: usize = 3;
+const PAGE_COUNT: usize = 4;
 const TAB_PICTURE: usize = 0;
 const TAB_CONTROLS: usize = 1;
 const TAB_UNTESTED: usize = 2;
+const TAB_DEVTOOLS: usize = 3;
+
+fn page_count() -> usize {
+    if crate::devtools::enabled() { PAGE_COUNT } else { PAGE_COUNT - 1 }
+}
 
 /// Look sensitivity multiplier presets offered in `F10 -> Controls`.
 const SENS_STEPS: &[f32] = &[
@@ -479,7 +484,25 @@ fn keep_cursor_in_view(s: &mut State) {
 }
 
 fn act_on(s: &mut State, act: u32) {
+    if s.menu.page == TAB_DEVTOOLS && crate::devtools::enabled() {
+        act_on_devtools(s, act);
+        return;
+    }
     if !classic(s) {
+        if crate::devtools::enabled()
+            && act & NEXT_PAGE != 0
+            && super::look::at_last_tab(s)
+        {
+            s.menu.page = TAB_DEVTOOLS;
+            return;
+        }
+        if crate::devtools::enabled()
+            && act & PREV_PAGE != 0
+            && super::look::at_first_tab(s)
+        {
+            s.menu.page = TAB_DEVTOOLS;
+            return;
+        }
         super::look::act_on(s, act);
         return;
     }
@@ -523,9 +546,9 @@ fn act_on(s: &mut State, act: u32) {
     } else if act & DOWN != 0 {
         s.menu.cursor[page] = (at + 1) % list.len();
     } else if act & (LEFT | PREV_PAGE) != 0 {
-        s.menu.page = (page + PAGE_COUNT - 1) % PAGE_COUNT;
+        s.menu.page = (page + page_count() - 1) % page_count();
     } else if act & (RIGHT | NEXT_PAGE) != 0 {
-        s.menu.page = (page + 1) % PAGE_COUNT;
+        s.menu.page = (page + 1) % page_count();
     } else if act & CONFIRM != 0 && !special(o) {
         match s.opts[o].def.env.filter(|_| s.opts[o].env.is_some()) {
             Some(var) => {
@@ -538,6 +561,44 @@ fn act_on(s: &mut State, act: u32) {
         return;
     }
     keep_cursor_in_view(s);
+}
+
+fn act_on_devtools(s: &mut State, act: u32) {
+    let items = crate::devtools::menu_items();
+    let count = items.len() + 2; // Lua reload and the safe F9 overlay toggle.
+    let at = s.menu.cursor[TAB_DEVTOOLS].min(count.saturating_sub(1));
+    if act & UP != 0 {
+        s.menu.cursor[TAB_DEVTOOLS] = (at + count - 1) % count;
+    } else if act & DOWN != 0 {
+        s.menu.cursor[TAB_DEVTOOLS] = (at + 1) % count;
+    } else if act & (LEFT | PREV_PAGE) != 0 {
+        if classic(s) {
+            s.menu.page = (TAB_DEVTOOLS + page_count() - 1) % page_count();
+        } else {
+            s.menu.page = TAB_PICTURE;
+            super::look::select_edge_tab(s, true);
+        }
+    } else if act & (RIGHT | NEXT_PAGE) != 0 {
+        if classic(s) {
+            s.menu.page = (TAB_DEVTOOLS + 1) % page_count();
+        } else {
+            s.menu.page = TAB_PICTURE;
+            super::look::select_edge_tab(s, false);
+        }
+    } else if act & CONFIRM != 0 {
+        let command = if at < items.len() {
+            crate::devtools::DevToolsCommand::ActivateLuaItem(items[at].id.clone())
+        } else if at == items.len() {
+            crate::devtools::DevToolsCommand::ReloadLuaScript
+        } else {
+            crate::devtools::DevToolsCommand::TogglePerformanceOverlay
+        };
+        let _ = crate::devtools::submit(command);
+        s.menu.note = Some(crate::devtools::status());
+    } else if act & BACK != 0 {
+        close(s);
+        return;
+    }
 }
 
 fn control_choice_count(row: ControlRow) -> usize {
@@ -754,9 +815,9 @@ fn act_on_controls(s: &mut State, act: u32) {
     } else if act & DOWN != 0 {
         s.menu.cursor[TAB_CONTROLS] = (at + 1) % rows.len();
     } else if act & (LEFT | PREV_PAGE) != 0 {
-        s.menu.page = (TAB_CONTROLS + PAGE_COUNT - 1) % PAGE_COUNT;
+        s.menu.page = (TAB_CONTROLS + page_count() - 1) % page_count();
     } else if act & (RIGHT | NEXT_PAGE) != 0 {
-        s.menu.page = (TAB_CONTROLS + 1) % PAGE_COUNT;
+        s.menu.page = (TAB_CONTROLS + 1) % page_count();
     } else if act & CONFIRM != 0 {
         match cur {
             ControlRow::Enabled if mouse::controls_mode() == mouse::ControlsMode::Pad => {
@@ -918,11 +979,14 @@ pub(super) fn setting_about(def: &larp_game::settings::Setting) -> &str {
 
 fn title_row(page: usize) -> Row {
     let mut title = vec![span(1, larp_core::i18n::text("menu.title"), Tone::Heading)];
-    let page_names = [
+    let mut page_names = vec![
         larp_core::i18n::text("menu.page.picture"),
         larp_core::i18n::lookup("menu.page.controls").unwrap_or("Controls"),
         larp_core::i18n::text("menu.page.untested"),
     ];
+    if crate::devtools::enabled() {
+        page_names.push(larp_core::i18n::text("menu.page.devtools"));
+    }
     let tabs_width: u16 = page_names
         .iter()
         .map(|name| larp_core::i18n::display_width(name) as u16 + 4)
@@ -1149,6 +1213,10 @@ fn show_controls(s: &State) {
 /// The menu as it stands, shown from the next present: the new look, or
 /// the classic panel if it is chosen or the new look cannot be painted.
 fn show(s: &State) {
+    if s.menu.page == TAB_DEVTOOLS && crate::devtools::enabled() {
+        show_devtools(s);
+        return;
+    }
     if !classic(s) && super::look::show(s) {
         return;
     }
@@ -1309,6 +1377,41 @@ fn show_classic(s: &State) {
         columns: COLUMNS,
         rows,
     });
+}
+
+pub(super) fn show_devtools(s: &State) {
+    let items = crate::devtools::menu_items();
+    let count = items.len() + 2;
+    let at = s.menu.cursor[TAB_DEVTOOLS].min(count.saturating_sub(1));
+    let top = s.menu.top[TAB_DEVTOOLS].min(at);
+    let mut rows = vec![title_row(TAB_DEVTOOLS)];
+    rows.push(row(Band::Plain, vec![span(1, larp_core::i18n::text("menu.devtools.about"), Tone::Dim)]));
+    rows.push(rule());
+    for slot in 0..VISIBLE {
+        let index = top + slot;
+        let (label, category) = if let Some(item) = items.get(index) {
+            (item.label.clone(), item.category.clone())
+        } else if index == items.len() {
+            ("Reload Lua script".to_owned(), "Runtime".to_owned())
+        } else if index == items.len() + 1 {
+            ("Toggle performance overlay (F9)".to_owned(), "Runtime".to_owned())
+        } else {
+            rows.push(row(Band::Plain, Vec::new()));
+            continue;
+        };
+        let selected = index == at;
+        rows.push(row(
+            if selected { Band::Selected } else { Band::Plain },
+            vec![
+                span(1, category, if selected { Tone::Heading } else { Tone::Dim }),
+                span(25, label, if selected { Tone::Heading } else { Tone::Text }),
+            ],
+        ));
+    }
+    rows.push(rule());
+    rows.push(row(Band::Plain, vec![span(1, crate::devtools::status(), Tone::Fixed)]));
+    rows.push(row(Band::Plain, vec![span(1, "Up/Down browse   Enter activate   Left/Right page   Esc close", Tone::Dim)]));
+    overlay::show(Panel { columns: COLUMNS, rows });
 }
 
 #[cfg(test)]

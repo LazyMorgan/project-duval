@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Larp - Series X (Keyboard + Mouse)
+title Project Duval - Series X (Keyboard + Mouse)
 set "LARP_ROOT=%~dp0"
 if "%LARP_ROOT:~-1%"=="\" set "LARP_ROOT=%LARP_ROOT:~0,-1%"
 
@@ -43,7 +43,7 @@ set "LARP_VEHICLE_AUTO_CENTER=0"
 set "LARP_DISPLAY_MODE=borderless"
 set "LARP_PRELOAD_THREADS=high"
 
-echo Starting Larp (Series X, Keyboard + Mouse)...
+echo Starting Project Duval (Series X, Keyboard + Mouse)...
 echo Game:     %LARP_GAME_DIR%
 echo Mode:     Keyboard + Mouse (PC key prompts, direct 1:1 mouse, keyboard driving)
 echo Data:     %LARP_DATA_DIR%
