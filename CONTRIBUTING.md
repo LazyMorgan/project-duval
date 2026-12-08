@@ -1,6 +1,6 @@
-# Contributing to larp
+# Contributing to Duval
 
-Thank you for helping improve `larp`! Because this project moves fast across Windows NVIDIA, Windows AMD, and Linux/Proton, please follow these guidelines so maintainers can review and merge your work quickly and safely.
+Thank you for helping improve `Project Duval`! Because this project moves fast across Windows NVIDIA, Windows AMD, and Linux/Proton, please follow these guidelines so maintainers can review and merge your work quickly and safely.
 
 ## Pull Request Rules
 1. **Keep PRs small and focused.** One PR = one bug fix, optimization, or feature. Large multi-feature PRs are hard to bisect and will be asked to split.
@@ -26,3 +26,4 @@ Active contributors with a track record of clean, well-tested PRs or accurate lo
 - **New issues to triage:** `is:issue is:open label:triage`
 - **Safe zero-recompile PRs to review first:** `is:pr is:open label:cache:none -label:size:XL`
 - **Verified & ready for final merge:** `is:pr is:open label:reviewed-ready`
+(THIS IS BASED ON LARP, CREDITS ON THEM)
