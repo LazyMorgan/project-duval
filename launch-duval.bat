@@ -21,9 +21,12 @@ if not exist "%DUVAL_GAME_EXE%" (
   exit /b 1
 )
 set "LARP_PROMPTS=auto"
-set "LARP_SHADER_REPLACE=%~dp0shaders\replace"
+set "LARP_SHADER_REPLACE=%DUVAL_RUNTIME_DIR%\shader-replace"
 set "LARP_FRAME_RATE=60"
 set "LARP_RT_PERF_PATCH=1"
+set "LARP_RT=1"
+set "LARP_PIPELINE_WAIT_MS=8"
+set "LARP_KEPT_MIPS_MB=512"
 set "LARP_DS_TRIGGERS=1"
 set "LARP_DLSS_PATH=%DUVAL_RUNTIME_DIR%\upscalers\dlss"
 set "LARP_FSR_PATH=%DUVAL_RUNTIME_DIR%\upscalers\fsr"
@@ -40,7 +43,7 @@ if not exist "%LARP_CACHE_DIR%" mkdir "%LARP_CACHE_DIR%"
 if not exist "%LARP_DATA_DIR%" mkdir "%LARP_DATA_DIR%"
 if not exist "%DUVAL_RUNTIME_DIR%\logs" mkdir "%DUVAL_RUNTIME_DIR%\logs"
 cd /d "%DUVAL_RUNTIME_DIR%" || exit /b 1
-"%DUVAL_EXE%" run "%DUVAL_GAME_EXE%" --execute --card-budget 6000 -- -Preload > "%DUVAL_RUNTIME_DIR%\logs\play.log" 2>&1
+"%DUVAL_EXE%" run "%DUVAL_GAME_EXE%" --execute --card-budget 5600 -- -Preload > "%DUVAL_RUNTIME_DIR%\logs\play.log" 2>&1
 set "EXITCODE=%ERRORLEVEL%"
 type "%DUVAL_RUNTIME_DIR%\logs\play.log"
 if not "%EXITCODE%"=="0" pause

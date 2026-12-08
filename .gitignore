@@ -1,3 +1,29 @@
 /target
 **/*.rs.bk
 
+
+# Local runtime and game files
+Target_Build_x64/
+ProjectDuvalRuntime/
+larp-runtime/
+logs/
+cache/
+saves/
+storage/
+/data/
+/shader-replace/
+/upscalers/
+/dlss/
+/fsr/
+/controls.ini
+/options.ini
+/settings.ini
+*.log
+*.dll
+*.exe
+*.exe.bak
+*.exe.crash_tmp
+*.pdb
+*.dmp
+*.rpf
+*.xvd
