@@ -18,7 +18,7 @@ set "LARP_PRELOAD_THREADS=high"
 set "LARP_DSTORAGE_WORKERS=8"
 set "LARP_DSTORAGE_STAGING_MB=128"
 cd /d "%~dp0"
-if exist "%~dp0create-duval-shortcut.ps1" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0create-duval-shortcut.ps1"
+if exist "%~dp0create-duval-shortcut.ps1" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0create-duval-shortcut.ps1" -IconPath "%~dp0GTA_VI_256x256.ico"
 if not exist "%~dp0logs" mkdir "%~dp0logs"
 "%~dp0larp.exe" run "%~dp0game_scarlett_master.exe" --execute --card-budget 6000 -- -Preload > "%~dp0logs\play.log" 2>&1
 set "EXITCODE=%ERRORLEVEL%"
